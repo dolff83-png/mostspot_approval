@@ -21,7 +21,7 @@ node build.js serve    # 생성 후 http://localhost:4000 에서 미리보기
 
 - 404 페이지는 `dist/404.html`입니다.
 - `robots.txt`와 `sitemap.xml`은 빌드할 때 자동으로 생성됩니다.
-- 광고 코드는 들어 있지 않습니다.
+- 공개 페이지의 `<head>`에 Google AdSense 스크립트가 들어 있습니다(`build.js`의 `layout` 함수). 관리자 화면에는 넣지 않았습니다.
 
 ## 폴더 구조
 
