@@ -1,0 +1,8 @@
+# 빌드 결과물 (node build.js 로 다시 생성)
+dist/
+
+# OS / 에디터
+.DS_Store
+Thumbs.db
+.vscode/
+node_modules/
