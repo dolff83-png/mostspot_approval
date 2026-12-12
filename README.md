@@ -18,6 +18,17 @@ node build.js serve    # 관리자 포함으로 생성한 뒤 http://localhost:4
 
 페이지 링크는 `/posts/...`처럼 루트 기준으로 되어 있습니다. 그래서 `dist/index.html`을 더블클릭해 열면 링크가 동작하지 않습니다. 반드시 `node build.js serve` 같은 로컬 서버로 확인하세요.
 
+## 글에 사진 넣기
+
+1. 사진 파일을 `src/assets/images/`에 넣습니다. 파일 이름은 영문·숫자·하이픈으로 짓고(예: `monstera-yellow-leaf.jpg`), 가로 1200px 안팎·300KB 이하로 줄여 두면 페이지가 가볍습니다.
+2. 글 본문(`body`)에서 사진이 들어갈 자리에 **한 줄 단독으로** 다음처럼 씁니다. 대괄호 안 문구는 사진 아래 설명(캡션)과 대체 텍스트로 함께 쓰입니다.
+
+   ```
+   ![아래 잎 두 장이 노랗게 변한 몬스테라](/assets/images/monstera-yellow-leaf.jpg)
+   ```
+
+3. `node build.js`를 실행합니다. 경로가 틀리면 내부 링크 검사에서 알려 줍니다.
+
 ## 배포
 
 `dist/` 폴더 전체를 Netlify, Cloudflare Pages, GitHub Pages, Vercel 같은 정적 호스팅에 업로드합니다.

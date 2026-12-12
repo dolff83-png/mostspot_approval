@@ -1,6 +1,7 @@
 /*
  * 아주 작은 마크다운 변환기 (빌드 스크립트와 관리자 미리보기가 함께 사용)
- * 지원: ## 제목, ### 소제목, 문단, - 목록, 1. 번호 목록, > 팁 박스, **굵게**, [링크](/url)
+ * 지원: ## 제목, ### 소제목, 문단, - 목록, 1. 번호 목록, > 팁 박스, **굵게**, [링크](/url),
+ *       ![사진 설명](/assets/images/파일.jpg)  ← 한 줄 단독으로 쓰면 사진 + 설명 캡션
  */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
@@ -67,6 +68,16 @@
         var id = "sec-" + h2count;
         toc.push({ id: id, text: m[1] });
         out.push('<h2 id="' + id + '">' + inline(m[1]) + "</h2>");
+        return;
+      }
+      if ((m = line.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/))) {
+        flushAll();
+        if (/^\s*javascript:/i.test(m[2])) return;
+        out.push(
+          '<figure class="post-figure"><img src="' + esc(m[2]) + '" alt="' + esc(m[1]) + '" loading="lazy" decoding="async">' +
+            (m[1] ? "<figcaption>" + esc(m[1]) + "</figcaption>" : "") +
+            "</figure>"
+        );
         return;
       }
       if ((m = line.match(/^###\s+(.+)$/))) {
