@@ -2,7 +2,8 @@
 /*
  * 그린하우스노트 정적 사이트 생성기 (외부 패키지 없음)
  *   node build.js         → dist/ 에 전체 사이트 생성
- *   node build.js serve   → 생성 후 http://localhost:4000 에서 미리보기
+ *   node build.js serve   → 생성 후 http://localhost:4000 에서 미리보기 (관리자 포함)
+ *   node build.js --admin → 관리자(/admin/)를 포함해 생성 (기본 빌드는 배포용이라 관리자 제외)
  *
  * 데이터: data/*.js  (data/content.json 이 있으면 관리자에서 내보낸 내용으로 덮어씀)
  */
@@ -17,6 +18,10 @@ const ROOT = __dirname;
 const DIST = path.join(ROOT, "dist");
 const SRC = path.join(ROOT, "src");
 const DATA_FILES = ["site.config.js", "categories.js", "posts.js", "columns.js", "pages.js"];
+// 배포용 기본 빌드에는 관리자 화면과 관련 마크업을 넣지 않음
+const WITH_ADMIN = process.argv[2] === "serve" || process.argv.includes("--admin");
+const adminOnly = (html) => (WITH_ADMIN ? html : "");
+const ADMIN_ASSETS = ["admin.js", "admin.css"];
 
 /* ───────── 데이터 로드 ───────── */
 function loadData() {
@@ -111,10 +116,10 @@ function build() {
   ];
 
   function header(current) {
-    return `
+    return `${adminOnly(`
 <div class="admin-strip" data-admin-only>
   <div class="container">관리자 모드(데모) 사용 중 · <a href="/admin/">대시보드</a> · <a href="/admin/#columns/new">새 칼럼 작성</a></div>
-</div>
+</div>`)}
 <header class="site-header">
   <div class="container header-inner">
     <a class="brand" href="/" aria-label="${esc(S.name)} 홈">
@@ -224,7 +229,7 @@ function build() {
 ${serif ? '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">' : ""}
 <link rel="stylesheet" href="/assets/css/style.css">
 <style>:root{--main:${S.colors.main};--sub:${S.colors.sub};}</style>
-<script>try{var s=JSON.parse(localStorage.getItem("ghn_admin_session")||"null");if(s&&s.active)document.documentElement.classList.add("is-admin")}catch(e){}</script>
+${adminOnly(`<script>try{var s=JSON.parse(localStorage.getItem("ghn_admin_session")||"null");if(s&&s.active)document.documentElement.classList.add("is-admin")}catch(e){}</script>`)}
 ${lds.map((o) => `<script type="application/ld+json">${json(o)}</script>`).join("\n")}
 </head>
 <body class="${bodyClass}">
@@ -284,10 +289,10 @@ ${footer()}
   const adminBranch = (visitorText) => `
 <div class="admin-branch">
   <p class="branch-visitor" data-visitor-only>${icon("list")} ${esc(visitorText)}</p>
-  <div class="branch-admin" data-admin-only>
+${adminOnly(`  <div class="branch-admin" data-admin-only>
     <p>${icon("pen")} 관리자 모드(데모)로 접속 중입니다. 새 관점 글을 바로 작성할 수 있습니다.</p>
     <a class="btn btn-primary" href="/admin/#columns/new">새 칼럼 작성하기</a>
-  </div>
+  </div>`)}
 </div>`;
 
   const orgLd = { "@type": "Organization", name: S.name, url: S.url, logo: { "@type": "ImageObject", url: S.url + "/assets/icons/favicon.svg" } };
@@ -495,7 +500,7 @@ ${footer()}
       <h1>${esc(p.title)}</h1>
       <p class="article-summary">${esc(p.summary)}</p>
       <p class="article-meta">글 <a href="/author/" class="owner-link">${esc(OWNER)}</a><span aria-hidden="true">·</span>발행 <time datetime="${p.published}">${fmtDate(p.published)}</time>${p.updated && p.updated !== p.published ? `<span aria-hidden="true">·</span>수정 <time datetime="${p.updated}">${fmtDate(p.updated)}</time>` : ""}</p>
-      <p class="admin-edit" data-admin-only><a href="/admin/#posts/edit/${p.slug}">${icon("pen")} 관리자에서 이 글 편집</a></p>
+      ${adminOnly(`<p class="admin-edit" data-admin-only><a href="/admin/#posts/edit/${p.slug}">${icon("pen")} 관리자에서 이 글 편집</a></p>`)}
     </header>
 
     <details class="toc toc-mobile"><summary>목차</summary>${tocHtml}</details>
@@ -579,7 +584,7 @@ ${footer()}
       <h1 class="serif">${esc(col.title)}</h1>
       <p class="article-summary">${esc(col.summary)}</p>
       <p class="article-meta">글 <a href="/author/" class="owner-link">${esc(OWNER)}</a><span aria-hidden="true">·</span>발행 <time datetime="${col.published}">${fmtDate(col.published)}</time>${col.updated && col.updated !== col.published ? `<span aria-hidden="true">·</span>수정 <time datetime="${col.updated}">${fmtDate(col.updated)}</time>` : ""}</p>
-      <p class="admin-edit" data-admin-only><a href="/admin/#columns/edit/${col.slug}">${icon("pen")} 관리자에서 이 칼럼 편집</a></p>
+      ${adminOnly(`<p class="admin-edit" data-admin-only><a href="/admin/#columns/edit/${col.slug}">${icon("pen")} 관리자에서 이 칼럼 편집</a></p>`)}
     </header>
     ${col.perspective ? `<aside class="perspective"><p class="perspective-label">이 칼럼의 관점</p><p>${MD.inline(col.perspective)}</p></aside>` : ""}
     <div class="prose">${col.html}</div>
@@ -761,24 +766,29 @@ ${footer()}
   }), { noindex: true });
 
   /* ── 정적 파일 복사 ── */
-  fs.cpSync(path.join(SRC, "assets"), path.join(DIST, "assets"), { recursive: true });
-  fs.cpSync(path.join(SRC, "admin"), path.join(DIST, "admin"), { recursive: true });
-  fs.mkdirSync(path.join(DIST, "assets", "data"), { recursive: true });
-  for (const f of DATA_FILES) fs.copyFileSync(path.join(ROOT, "data", f), path.join(DIST, "assets", "data", f));
-  // content.json이 적용된 경우 관리자 기본값도 같은 내용이 되도록 함께 복사
-  const override = path.join(ROOT, "data", "content.json");
-  if (fs.existsSync(override)) {
-    fs.writeFileSync(path.join(DIST, "assets", "data", "content.override.js"),
-      `(function(o){var G=window.GHN=window.GHN||{};for(var k in o)G[k]=o[k];})(${fs.readFileSync(override, "utf8")});`);
-  } else {
-    fs.writeFileSync(path.join(DIST, "assets", "data", "content.override.js"), "/* data/content.json 없음 */\n");
+  fs.cpSync(path.join(SRC, "assets"), path.join(DIST, "assets"), {
+    recursive: true,
+    filter: (src) => WITH_ADMIN || !ADMIN_ASSETS.includes(path.basename(src)),
+  });
+  if (WITH_ADMIN) {
+    fs.cpSync(path.join(SRC, "admin"), path.join(DIST, "admin"), { recursive: true });
+    fs.mkdirSync(path.join(DIST, "assets", "data"), { recursive: true });
+    for (const f of DATA_FILES) fs.copyFileSync(path.join(ROOT, "data", f), path.join(DIST, "assets", "data", f));
+    // content.json이 적용된 경우 관리자 기본값도 같은 내용이 되도록 함께 복사
+    const override = path.join(ROOT, "data", "content.json");
+    if (fs.existsSync(override)) {
+      fs.writeFileSync(path.join(DIST, "assets", "data", "content.override.js"),
+        `(function(o){var G=window.GHN=window.GHN||{};for(var k in o)G[k]=o[k];})(${fs.readFileSync(override, "utf8")});`);
+    } else {
+      fs.writeFileSync(path.join(DIST, "assets", "data", "content.override.js"), "/* data/content.json 없음 */\n");
+    }
   }
 
   /* ── ads.txt (AdSense 승인 판매자) ── */
   fs.writeFileSync(path.join(DIST, "ads.txt"), "google.com, pub-1491223620328127, DIRECT, f08c47fec0942fa0\n");
 
   /* ── robots.txt / sitemap.xml ── */
-  fs.writeFileSync(path.join(DIST, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: ${S.url}/sitemap.xml\n`);
+  fs.writeFileSync(path.join(DIST, "robots.txt"), `User-agent: *\nAllow: /\n${WITH_ADMIN ? "Disallow: /admin/\n" : ""}\nSitemap: ${S.url}/sitemap.xml\n`);
   fs.writeFileSync(path.join(DIST, "sitemap.xml"),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemap
       .map((u) => `  <url><loc>${S.url}${u.loc}</loc><lastmod>${u.lastmod}</lastmod><priority>${u.priority}</priority></url>`)
@@ -801,7 +811,7 @@ ${footer()}
     }
   })(DIST);
 
-  console.log(`✓ 빌드 완료: HTML ${pageCount}개 (정보 글 ${posts.length}, 칼럼 ${columns.length}) → dist/`);
+  console.log(`✓ 빌드 완료: HTML ${pageCount}개 (정보 글 ${posts.length}, 칼럼 ${columns.length}) → dist/${WITH_ADMIN ? " [관리자 포함]" : " [배포용: 관리자 제외]"}`);
   if (broken.length) {
     console.log(`✗ 깨진 내부 링크 ${broken.length}개:\n  ` + [...new Set(broken)].join("\n  "));
     process.exitCode = 1;

@@ -9,9 +9,12 @@
 ## 실행 방법
 
 ```bash
-node build.js          # dist/ 폴더에 전체 사이트 생성 (내부 링크 자동 검사 포함)
-node build.js serve    # 생성 후 http://localhost:4000 에서 미리보기
+node build.js          # 배포용 사이트 생성 (관리자 /admin/ 제외, 내부 링크 자동 검사 포함)
+node build.js --admin  # 관리자 화면까지 포함해 생성
+node build.js serve    # 관리자 포함으로 생성한 뒤 http://localhost:4000 에서 미리보기
 ```
+
+관리자 화면은 데모용이라 기본 빌드(배포용)에는 들어가지 않습니다. `serve`나 `--admin`으로 빌드한 `dist/`는 배포하지 말고, 배포 전에는 `node build.js`로 다시 빌드하세요.
 
 페이지 링크는 `/posts/...`처럼 루트 기준으로 되어 있습니다. 그래서 `dist/index.html`을 더블클릭해 열면 링크가 동작하지 않습니다. 반드시 `node build.js serve` 같은 로컬 서버로 확인하세요.
 

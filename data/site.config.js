@@ -10,7 +10,7 @@
   topic: "실내 식물 관리",
   audience: "집이나 사무실에서 식물을 처음 키우기 시작한 입문자",
   url: "https://www.mostspot.com",
-  email: "sadfkk2kkkksdf@asdfdasf.com",
+  email: "mostjay83@naver.com",
   since: 2026,
   colors: {
     main: "#2f6b4f",
