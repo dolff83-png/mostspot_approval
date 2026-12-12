@@ -774,6 +774,9 @@ ${footer()}
     fs.writeFileSync(path.join(DIST, "assets", "data", "content.override.js"), "/* data/content.json 없음 */\n");
   }
 
+  /* ── ads.txt (AdSense 승인 판매자) ── */
+  fs.writeFileSync(path.join(DIST, "ads.txt"), "google.com, pub-1491223620328127, DIRECT, f08c47fec0942fa0\n");
+
   /* ── robots.txt / sitemap.xml ── */
   fs.writeFileSync(path.join(DIST, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: ${S.url}/sitemap.xml\n`);
   fs.writeFileSync(path.join(DIST, "sitemap.xml"),
