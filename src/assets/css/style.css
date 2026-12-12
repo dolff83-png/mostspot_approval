@@ -265,7 +265,7 @@ p { margin: 0 0 14px; }
 .prose li { margin: 6px 0; }
 .prose li::marker { color: var(--main); }
 .post-figure { margin: 8px 0 28px; }
-.post-figure img { display: block; width: 100%; height: auto; max-height: 560px; object-fit: cover; border-radius: var(--radius-sm); background: var(--sub-soft); }
+.post-figure img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; max-height: 560px; object-fit: cover; border-radius: var(--radius-sm); background: var(--sub-soft); }
 .post-figure figcaption { margin-top: 8px; font-size: 14px; line-height: 1.5; color: var(--muted, #6b7280); text-align: center; }
 .prose strong { font-weight: 700; color: var(--text); background: linear-gradient(transparent 62%, var(--sub-soft) 62%); }
 .callout { background: var(--sub-soft); border-left: 4px solid var(--sub); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 14px 18px; margin: 0 0 20px; }
